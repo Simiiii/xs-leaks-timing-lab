@@ -2,33 +2,55 @@
 
 {% block title %}ATTACKER (Demo A) — {{ attacker_origin }}{% endblock %}
 
-{% block target_path %}/private-group/asset.js{% endblock %}
+{% block header_actions %}
+<button
+  id="runTimingBtn"
+  class="btn-primary btn-icon"
+  type="button"
+  aria-pressed="false"
+  aria-label="Start Probe"
+  title="Start Probe"
+>
+  <svg class="icon-play" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+    <path fill="currentColor" d="M4 2.5v11l9-5.5z"/>
+  </svg>
+  <svg class="icon-stop" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+    <rect fill="currentColor" x="3.5" y="3.5" width="9" height="9" rx="1.5"/>
+  </svg>
+</button>
+<button id="clearHistoryBtn" class="btn-secondary" type="button">Clear</button>
+{% endblock %}
 
 {% block content %}
-<section class="panel">
-  <div class="panel-head">
-    <h2>Service Worker Cache Timing</h2>
-    <code class="probe-tag">mode: 'no-cors'</code>
-  </div>
+<div id="timingStatus" class="timing-status" role="status" aria-live="polite" hidden></div>
 
-  <div class="controls">
-    <input id="runLabel" type="text" placeholder="Run note (e.g. Logged Out, Logged In + Delay)">
-    <button id="runTimingBtn" class="btn-primary" type="button">Run Timing Probe</button>
-    <button id="clearHistoryBtn" class="btn-secondary" type="button">Clear</button>
-  </div>
+<section class="signal-stack" aria-label="Timing Telemetry">
+  <article class="signal-card">
+    <div class="signal-head">
+      <div class="signal-meta">
+        <span class="signal-label">Network</span>
+        <span class="signal-sub">Classic fetch timing</span>
+      </div>
+      <div class="signal-nums">
+        <span id="netMedianVal" class="signal-value">—</span>
+        <span id="netSpreadVal" class="signal-spread"></span>
+      </div>
+    </div>
+    <div id="netBars" class="spark-bars" aria-label="Network timing history"></div>
+  </article>
 
-  <pre id="timingOut">Ready...</pre>
-
-  <table class="history-table" id="historyTable" hidden>
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>Note</th>
-        <th>Classic Network — Median (Spread)</th>
-        <th>SW Cache — Median (Spread)</th>
-      </tr>
-    </thead>
-    <tbody id="historyBody"></tbody>
-  </table>
+  <article class="signal-card signal-card-sw">
+    <div class="signal-head">
+      <div class="signal-meta">
+        <span class="signal-label">Service Worker Cache</span>
+        <span class="signal-sub">Post-download cache.put()</span>
+      </div>
+      <div class="signal-nums">
+        <span id="swMedianVal" class="signal-value">—</span>
+        <span id="swSpreadVal" class="signal-spread"></span>
+      </div>
+    </div>
+    <div id="swBars" class="spark-bars" aria-label="Service Worker cache timing history"></div>
+  </article>
 </section>
 {% endblock %}

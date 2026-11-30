@@ -2,19 +2,50 @@
 
 {% block title %}ATTACKER (Demo B) — {{ attacker_origin }}{% endblock %}
 
-{% block target_path %}/private-group{% endblock %}
+{% block header_actions %}
+<button
+  id="runPopupBtn"
+  class="btn-primary btn-icon"
+  type="button"
+  aria-label="Run Popup Probe"
+  title="Run Popup Probe"
+>
+  <svg class="icon-play" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+    <path fill="currentColor" d="M4 2.5v11l9-5.5z"/>
+  </svg>
+</button>
+<button id="clearPopupHistoryBtn" class="btn-secondary" type="button">Clear</button>
+{% endblock %}
 
 {% block content %}
-<section class="panel">
-  <div class="panel-head">
-    <h2>Popup Frame-Count XS-Leak</h2>
-    <code class="probe-tag">window.open → popup.length</code>
-  </div>
+<div id="popupStatus" class="timing-status" role="status" aria-live="polite" hidden></div>
 
-  <div class="controls">
-    <button id="runPopupBtn" class="btn-primary" type="button">Run Popup XS-Leak</button>
-  </div>
+<section class="signal-stack" aria-label="Popup Frame-Count Telemetry">
+  <article class="signal-card signal-card-sw">
+    <div class="signal-head">
+      <div class="signal-meta">
+        <span class="signal-label">Popup Frame Count</span>
+        <span class="signal-sub">window.open() → popup.length</span>
+      </div>
+      <div class="signal-nums">
+        <span id="popupCountVal" class="signal-value">—</span>
+        <span id="popupVerdictVal" class="signal-spread"></span>
+      </div>
+    </div>
+    <div id="popupBars" class="spark-bars" aria-label="Popup probe history"></div>
+  </article>
 
-  <pre id="popupOut">Ready...</pre>
+  <article class="signal-card">
+    <div class="signal-grid">
+      <div class="signal-stat">
+        <span class="signal-label">Opener Handle</span>
+        <span id="popupHandleVal" class="signal-stat-value">—</span>
+      </div>
+      <div class="signal-stat">
+        <span class="signal-label">Inferred State</span>
+        <span id="popupStateVal" class="signal-stat-value">—</span>
+      </div>
+    </div>
+  </article>
 </section>
 {% endblock %}

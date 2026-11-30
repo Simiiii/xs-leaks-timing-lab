@@ -37,8 +37,19 @@ def create_app(
         return resp
 
     @app.get("/")
+    def start():
+        resp = make_response(
+            render_template(
+                "start.html",
+                victim_origin=app.config["VICTIM_ORIGIN"],
+                attacker_origin=app.config["ATTACKER_ORIGIN"],
+            )
+        )
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+
     @app.get("/demo-a")
-    def index():
+    def demo_a():
         return _render_demo("demo_a.html", "demo-a")
 
     @app.get("/demo-b")

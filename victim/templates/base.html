@@ -7,138 +7,67 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230f766e'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-family='sans-serif' font-weight='bold' fill='white'%3EV%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
-  <header class="victim-top">
+<body data-demo="{{ active_tab }}">
+  <header class="victim-header">
     <div class="inner">
       <div class="topbar">
         <div class="identity">
+          <span class="origin-dot" aria-hidden="true"></span>
           <h1>Victim</h1>
-          <span class="role-sub">Target Origin</span>
         </div>
-        <nav class="demo-tabs" aria-label="Demos">
-          <a
-            href="{{ url_for('dashboard') }}"
-            class="demo-tab {{ 'active' if active_tab == 'demo-a' else '' }}"
-            {% if active_tab == 'demo-a' %}aria-current="page"{% endif %}
-          >Demo A: SW Timing</a>
-          <a
-            href="{{ url_for('demo_b') }}"
-            class="demo-tab {{ 'active' if active_tab == 'demo-b' else '' }}"
-            {% if active_tab == 'demo-b' %}aria-current="page"{% endif %}
-          >Demo B: Popup Leak</a>
-        </nav>
       </div>
+    </div>
+  </header>
 
-      <section class="window-frame" aria-label="Victim Page Window">
+  <section class="victim-stage" aria-label="Victim Browser Stage">
+    <div class="inner">
+      <div class="window-frame" aria-label="Victim Page Window">
         <div class="window-chrome">
           <div class="window-dots" aria-hidden="true">
             <span></span><span></span><span></span>
           </div>
           <div class="window-url mono">
-            {{ victim_origin }}<span class="url-path">{{ posture.endpoint }}</span>
+            {{ victim_origin }}<span class="url-path">/private-group</span>
           </div>
           {% block window_extra_action %}{% endblock %}
         </div>
 
         <div class="window-body">
           <div class="session-row">
-            <div class="session-state {{ 'in' if logged_in else 'out' }}">
+            <div id="sessionState" class="session-state {{ 'in' if logged_in else 'out' }}">
               <span class="state-dot" aria-hidden="true"></span>
-              <span>{{ 'Logged In' if logged_in else 'Logged Out' }}</span>
+              <span id="sessionStateText">{{ 'Logged In' if logged_in else 'Logged Out' }}</span>
             </div>
             <div class="btn-group">
-              {% if logged_in %}
-                <form method="post" action="{{ url_for('logout') }}">
-                  <input type="hidden" name="tab" value="{{ active_tab }}">
-                  <button class="btn" type="submit">Log Out</button>
-                </form>
-              {% else %}
-                <form method="post" action="{{ url_for('login') }}">
-                  <input type="hidden" name="tab" value="{{ active_tab }}">
-                  <button class="btn active" type="submit">Log In</button>
-                </form>
-              {% endif %}
+              <form
+                id="authForm"
+                data-async-form
+                method="post"
+                action="{{ url_for('logout') if logged_in else url_for('login') }}"
+              >
+                <input type="hidden" name="tab" value="{{ active_tab }}">
+                <button id="authBtn" class="btn {{ '' if logged_in else 'active' }}" type="submit">
+                  {{ 'Log Out' if logged_in else 'Log In' }}
+                </button>
+              </form>
             </div>
           </div>
 
           <div class="viewport-content">
-            <span class="viewport-label">{{ 'Private Group (Member)' if logged_in else 'Access Denied (Guest)' }}</span>
-            <div class="chips">{% block resource_chips %}{% endblock %}</div>
+            <span id="viewportLabel" class="viewport-label">{{ 'Private Group (Member)' if logged_in else 'Access Denied (Guest)' }}</span>
+            <div id="resourceChips" class="chips">{% block resource_chips %}{% endblock %}</div>
           </div>
         </div>
-      </section>
+      </div>
     </div>
-  </header>
+  </section>
 
   <main class="config-dock">
     <div class="config-inner">
-      <div class="posture {{ posture.level }}">
-        <strong>{{ posture.verdict }}</strong>
-        <span class="posture-detail mono">{{ posture.observed }}</span>
-      </div>
-
-      <div class="controls-list">
-        <div class="ctrl-row">
-          <span class="ctrl-label"><code>SameSite</code></span>
-          <div class="seg">
-            <form method="post" action="{{ url_for('config') }}">
-              <input type="hidden" name="tab" value="{{ active_tab }}">
-              <input type="hidden" name="cookie_mode" value="none">
-              <button class="opt {{ 'active' if state.cookie_mode == 'none' else '' }}" type="submit">None</button>
-            </form>
-            <form method="post" action="{{ url_for('config') }}">
-              <input type="hidden" name="tab" value="{{ active_tab }}">
-              <input type="hidden" name="cookie_mode" value="lax">
-              <button class="opt {{ 'active' if state.cookie_mode == 'lax' else '' }}" type="submit">Lax</button>
-            </form>
-            <form method="post" action="{{ url_for('config') }}">
-              <input type="hidden" name="tab" value="{{ active_tab }}">
-              <input type="hidden" name="cookie_mode" value="strict">
-              <button class="opt {{ 'active' if state.cookie_mode == 'strict' else '' }}" type="submit">Strict</button>
-            </form>
-          </div>
-        </div>
-
-        <div class="ctrl-row">
-          <span class="ctrl-label"><code>Sec-Fetch-Site</code></span>
-          <div class="seg">
-            <form method="post" action="{{ url_for('config') }}">
-              <input type="hidden" name="tab" value="{{ active_tab }}">
-              <input type="hidden" name="sec_fetch" value="0">
-              <button class="opt {{ 'active' if not state.sec_fetch else '' }}" type="submit">Off</button>
-            </form>
-            <form method="post" action="{{ url_for('config') }}">
-              <input type="hidden" name="tab" value="{{ active_tab }}">
-              <input type="hidden" name="sec_fetch" value="1">
-              <button class="opt {{ 'active' if state.sec_fetch else '' }}" type="submit">Block Cross-Site</button>
-            </form>
-          </div>
-        </div>
-
-        {% block demo_defense %}{% endblock %}
-      </div>
-
-      <div class="wire mono">
-        <div>
-          <span class="v {{ 'hi-good' if state.sec_fetch else '' }}">HTTP/1.1 {{ posture.status }}</span>
-          · <span class="k">Cache-Control:</span> <span class="v">no-store</span>
-        </div>
-        <div>
-          <span class="k">Cookie:</span>
-          <span class="{{ 'hi-good' if posture.cookie_blocked else ('hi-warn' if posture.cookie_bypassed else 'v') }}">{{ posture.cookie_attr }}</span>
-          {% block wire_extra %}{% endblock %}
-        </div>
-      </div>
-
-      <footer class="dock-footer">
-        <span>Attacker origin</span>
-        {% if active_tab == 'demo-b' %}
-          <a class="attacker-link mono" href="{{ attacker_origin }}/demo-b" target="_blank" rel="noopener">{{ attacker_origin }}/demo-b ↗</a>
-        {% else %}
-          <a class="attacker-link mono" href="{{ attacker_origin }}" target="_blank" rel="noopener">{{ attacker_origin }} ↗</a>
-        {% endif %}
-      </footer>
+      {% block config_dock %}{% endblock %}
     </div>
   </main>
+
+  <script src="{{ url_for('static', filename='victim.js') }}" defer></script>
 </body>
 </html>

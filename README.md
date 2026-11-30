@@ -47,21 +47,24 @@ docker run --rm -p 8001:8001 -p 8002:8002 -v "$PWD/certs:/certs:ro" ghcr.io/simi
 
 ## Development (Build Locally)
 
-To modify the lab and build the Docker image locally:
+Local development assumes HTTPS using `./certs` (generate once with `mkcert` as shown in [Optional: Local HTTPS (`mkcert`)](#optional-local-https-mkcert)):
 
 ```bash
 docker build -t web-timing-demo .
-docker run --rm -p 8001:8001 -p 8002:8002 web-timing-demo
+docker run --rm -p 8001:8001 -p 8002:8002 -v "$PWD/certs:/certs:ro" web-timing-demo
 ```
+
+Open `https://victim.localhost:8001` and `https://attacker.localhost:8002`.
 
 ### Hot Reload
 Hot reload is **off by default**. To edit Python, templates, JS, or CSS without rebuilding the Docker image, mount the repo and set `RELOAD=1`:
 
 ```bash
-docker run --rm -p 8001:8001 -p 8002:8002 -e RELOAD=1 -v "$PWD:/app" web-timing-demo
+docker build -t web-timing-demo .
+docker run --rm -p 8001:8001 -p 8002:8002 -e RELOAD=1 -v "$PWD:/app" -v "$PWD/certs:/certs:ro" web-timing-demo
 ```
 
-Saving any `.py` file restarts the servers automatically; template/static changes apply on browser refresh. (Add `-v "$PWD/certs:/certs:ro"` if developing over HTTPS.)
+Saving any `.py` file restarts the servers automatically; template/static changes apply on browser refresh.
 
 ### Running Tests
 ```bash

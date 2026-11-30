@@ -113,11 +113,22 @@ def create_app(
     def _redirect_target() -> str:
         if request.form.get("tab") == "demo-b":
             return url_for("demo_b")
-        return url_for("dashboard")
+        return url_for("demo_a")
 
     @app.get("/")
+    def start():
+        resp = make_response(
+            render_template(
+                "start.html",
+                victim_origin=app.config["VICTIM_ORIGIN"],
+                attacker_origin=app.config["ATTACKER_ORIGIN"],
+            )
+        )
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+
     @app.get("/demo-a")
-    def dashboard():
+    def demo_a():
         return _render_demo("demo_a.html", "demo-a")
 
     @app.get("/demo-b")

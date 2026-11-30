@@ -31,7 +31,7 @@ def build_posture(logged_in: bool, state: LabState, active_tab: str) -> dict[str
             verdict = "MITIGATED"
         elif state.random_delay:
             level = "bypassed"
-            verdict = "BYPASSED (SW TIMING)"
+            verdict = "BYPASSED (SERVICE WORKER TIMING)"
     else:
         cookie_blocked = state.cookie_mode == "strict"
         cookie_bypassed = state.cookie_mode == "lax"

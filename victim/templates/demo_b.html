@@ -2,10 +2,6 @@
 
 {% block title %}VICTIM (Demo B) — {{ victim_origin }}{% endblock %}
 
-{% block window_extra_action %}
-  <a class="window-preview-btn" href="{{ url_for('private_group') }}" target="_blank" rel="noopener">Open ↗</a>
-{% endblock %}
-
 {% block resource_chips %}
   {% if logged_in %}
     <span class="chip on">iframe 1</span>
@@ -16,24 +12,63 @@
   {% endif %}
 {% endblock %}
 
-{% block demo_defense %}
-<div class="ctrl-row">
-  <span class="ctrl-label"><code>COOP</code></span>
-  <div class="seg">
-    <form method="post" action="{{ url_for('config') }}">
-      <input type="hidden" name="tab" value="{{ active_tab }}">
-      <input type="hidden" name="coop" value="0">
-      <button class="opt {{ 'active' if not state.coop else '' }}" type="submit">Off</button>
-    </form>
-    <form method="post" action="{{ url_for('config') }}">
-      <input type="hidden" name="tab" value="{{ active_tab }}">
-      <input type="hidden" name="coop" value="1">
-      <button class="opt {{ 'active' if state.coop else '' }}" type="submit">same-origin</button>
-    </form>
+{% block config_dock %}
+<div class="dock-head">
+  <h2 class="dock-title">Server Defenses</h2>
+</div>
+
+<div class="controls-list">
+  <div class="ctrl-row">
+    <span class="ctrl-label"><code>SameSite</code> Cookie</span>
+    <div class="seg">
+      <form data-async-form method="post" action="{{ url_for('config') }}">
+        <input type="hidden" name="tab" value="{{ active_tab }}">
+        <input type="hidden" name="cookie_mode" value="none">
+        <button data-cookie-mode="none" class="opt {{ 'active' if state.cookie_mode == 'none' else '' }}" type="submit">None</button>
+      </form>
+      <form data-async-form method="post" action="{{ url_for('config') }}">
+        <input type="hidden" name="tab" value="{{ active_tab }}">
+        <input type="hidden" name="cookie_mode" value="lax">
+        <button data-cookie-mode="lax" class="opt {{ 'active' if state.cookie_mode == 'lax' else '' }}" type="submit">Lax (Default)</button>
+      </form>
+      <form data-async-form method="post" action="{{ url_for('config') }}">
+        <input type="hidden" name="tab" value="{{ active_tab }}">
+        <input type="hidden" name="cookie_mode" value="strict">
+        <button data-cookie-mode="strict" class="opt {{ 'active' if state.cookie_mode == 'strict' else '' }}" type="submit">Strict</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="ctrl-row">
+    <span class="ctrl-label"><code>Sec-Fetch-Site</code></span>
+    <div class="seg">
+      <form data-async-form method="post" action="{{ url_for('config') }}">
+        <input type="hidden" name="tab" value="{{ active_tab }}">
+        <input type="hidden" name="sec_fetch" value="0">
+        <button data-sec-fetch="0" class="opt {{ 'active' if not state.sec_fetch else '' }}" type="submit">Off</button>
+      </form>
+      <form data-async-form method="post" action="{{ url_for('config') }}">
+        <input type="hidden" name="tab" value="{{ active_tab }}">
+        <input type="hidden" name="sec_fetch" value="1">
+        <button data-sec-fetch="1" class="opt {{ 'active' if state.sec_fetch else '' }}" type="submit">Block Cross-Site</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="ctrl-row">
+    <span class="ctrl-label"><code>COOP</code></span>
+    <div class="seg">
+      <form data-async-form method="post" action="{{ url_for('config') }}">
+        <input type="hidden" name="tab" value="{{ active_tab }}">
+        <input type="hidden" name="coop" value="0">
+        <button data-coop="0" class="opt {{ 'active' if not state.coop else '' }}" type="submit">Off</button>
+      </form>
+      <form data-async-form method="post" action="{{ url_for('config') }}">
+        <input type="hidden" name="tab" value="{{ active_tab }}">
+        <input type="hidden" name="coop" value="1">
+        <button data-coop="1" class="opt {{ 'active' if state.coop else '' }}" type="submit">same-origin</button>
+      </form>
+    </div>
   </div>
 </div>
-{% endblock %}
-
-{% block wire_extra %}
-  {% if state.coop %} · <span class="k">COOP:</span> <span class="hi-good">same-origin</span>{% endif %}
 {% endblock %}

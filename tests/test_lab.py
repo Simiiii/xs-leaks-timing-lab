@@ -28,26 +28,30 @@ def attacker_client():
 
 
 def test_victim_dashboard_and_state(victim_client):
-    resp = victim_client.get("/")
-    assert resp.status_code == 200
-    assert DEFAULT_VICTIM_ORIGIN.encode() in resp.data
-    assert DEFAULT_ATTACKER_ORIGIN.encode() in resp.data
-    assert resp.headers["Cache-Control"] == "no-store"
-    assert b'name="random_delay"' in resp.data
-    assert b'name="coop"' not in resp.data
-    assert b'href="/demo-b"' in resp.data
+    start = victim_client.get("/")
+    assert start.status_code == 200
+    assert DEFAULT_VICTIM_ORIGIN.encode() in start.data
+    assert DEFAULT_ATTACKER_ORIGIN.encode() in start.data
+    assert start.headers["Cache-Control"] == "no-store"
+    assert b'href="/demo-a"' in start.data
+    assert b'href="/demo-b"' in start.data
 
     demo_a = victim_client.get("/demo-a")
     assert demo_a.status_code == 200
+    assert demo_a.headers["Cache-Control"] == "no-store"
+    assert DEFAULT_VICTIM_ORIGIN.encode() in demo_a.data
+    assert b"/static/victim.js" in demo_a.data
+    assert b'name="cookie_mode"' in demo_a.data
     assert b'name="random_delay"' in demo_a.data
     assert b'name="coop"' not in demo_a.data
+    assert b'href="/demo-b"' not in demo_a.data
 
     demo_b = victim_client.get("/demo-b")
     assert demo_b.status_code == 200
     assert demo_b.headers["Cache-Control"] == "no-store"
     assert b'name="coop"' in demo_b.data
     assert b'name="random_delay"' not in demo_b.data
-    assert b'href="/demo-a"' in demo_b.data
+    assert b'href="/demo-a"' not in demo_b.data
 
     login_b = victim_client.post("/login", data={"tab": "demo-b"})
     assert login_b.status_code == 302
@@ -148,20 +152,22 @@ def test_coop_defense_header(victim_client):
 def test_attacker_demo_pages_and_service_worker(attacker_client):
     expected_victim_attr = f'data-victim-origin="{DEFAULT_VICTIM_ORIGIN}"'.encode()
 
-    index = attacker_client.get("/")
-    assert index.status_code == 200
-    assert index.headers["Cache-Control"] == "no-store"
-    assert expected_victim_attr in index.data
-    assert b"/static/attacker.js" in index.data
-    assert b'id="runTimingBtn"' in index.data
-    assert b'id="runPopupBtn"' not in index.data
-    assert b'href="/demo-b"' in index.data
+    start = attacker_client.get("/")
+    assert start.status_code == 200
+    assert start.headers["Cache-Control"] == "no-store"
+    assert b'href="/demo-a"' in start.data
+    assert b'href="/demo-b"' in start.data
+    assert b'id="runTimingBtn"' not in start.data
+    assert b'id="runPopupBtn"' not in start.data
 
     demo_a = attacker_client.get("/demo-a")
     assert demo_a.status_code == 200
     assert demo_a.headers["Cache-Control"] == "no-store"
+    assert expected_victim_attr in demo_a.data
+    assert b"/static/attacker.js" in demo_a.data
     assert b'id="runTimingBtn"' in demo_a.data
     assert b'id="runPopupBtn"' not in demo_a.data
+    assert b'href="/demo-b"' not in demo_a.data
 
     demo_b = attacker_client.get("/demo-b")
     assert demo_b.status_code == 200
@@ -170,7 +176,7 @@ def test_attacker_demo_pages_and_service_worker(attacker_client):
     assert b"/static/attacker.js" in demo_b.data
     assert b'id="runPopupBtn"' in demo_b.data
     assert b'id="runTimingBtn"' not in demo_b.data
-    assert b'href="/demo-a"' in demo_b.data
+    assert b'href="/demo-a"' not in demo_b.data
 
     sw = attacker_client.get("/sw.js")
     assert sw.status_code == 200

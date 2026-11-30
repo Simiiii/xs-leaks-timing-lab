@@ -6,24 +6,42 @@
   <span class="chip {{ 'on' if logged_in else 'off' }}">{{ '2 MB JS' if logged_in else '2 kB JS' }}</span>
 {% endblock %}
 
-{% block demo_defense %}
-<div class="ctrl-row">
-  <span class="ctrl-label">Random Delay</span>
-  <div class="seg">
-    <form method="post" action="{{ url_for('config') }}">
-      <input type="hidden" name="tab" value="{{ active_tab }}">
-      <input type="hidden" name="random_delay" value="0">
-      <button class="opt {{ 'active' if not state.random_delay else '' }}" type="submit">Off</button>
-    </form>
-    <form method="post" action="{{ url_for('config') }}">
-      <input type="hidden" name="tab" value="{{ active_tab }}">
-      <input type="hidden" name="random_delay" value="1">
-      <button class="opt {{ 'active' if state.random_delay else '' }}" type="submit">On (50–250 ms)</button>
-    </form>
+{% block config_dock %}
+<div class="dock-head">
+  <h2 class="dock-title">Server Defenses</h2>
+</div>
+
+<div class="controls-list">
+  <div class="ctrl-row">
+    <span class="ctrl-label"><code>SameSite</code> Cookie</span>
+    <div class="seg">
+      <form data-async-form method="post" action="{{ url_for('config') }}">
+        <input type="hidden" name="tab" value="{{ active_tab }}">
+        <input type="hidden" name="cookie_mode" value="none">
+        <button data-cookie-mode="none" class="opt {{ 'active' if state.cookie_mode == 'none' else '' }}" type="submit">None</button>
+      </form>
+      <form data-async-form method="post" action="{{ url_for('config') }}">
+        <input type="hidden" name="tab" value="{{ active_tab }}">
+        <input type="hidden" name="cookie_mode" value="lax">
+        <button data-cookie-mode="lax" class="opt {{ 'active' if state.cookie_mode == 'lax' else '' }}" type="submit">Lax (Default)</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="ctrl-row">
+    <span class="ctrl-label">Random Delay</span>
+    <div class="seg">
+      <form data-async-form method="post" action="{{ url_for('config') }}">
+        <input type="hidden" name="tab" value="{{ active_tab }}">
+        <input type="hidden" name="random_delay" value="0">
+        <button data-random-delay="0" class="opt {{ 'active' if not state.random_delay else '' }}" type="submit">Off</button>
+      </form>
+      <form data-async-form method="post" action="{{ url_for('config') }}">
+        <input type="hidden" name="tab" value="{{ active_tab }}">
+        <input type="hidden" name="random_delay" value="1">
+        <button data-random-delay="1" class="opt {{ 'active' if state.random_delay else '' }}" type="submit">On (50–250 ms)</button>
+      </form>
+    </div>
   </div>
 </div>
-{% endblock %}
-
-{% block wire_extra %}
-  {% if state.random_delay %} · <span class="hi-warn">+50–250 ms</span>{% endif %}
 {% endblock %}
