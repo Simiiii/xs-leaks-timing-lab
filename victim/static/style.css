@@ -248,6 +248,27 @@ code, .mono {
   color: var(--muted);
 }
 
+.member-content {
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.member-content[hidden] {
+  display: none;
+}
+
+.member-content p {
+  margin: 0;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;

@@ -5,6 +5,7 @@ const authForm = document.getElementById('authForm');
 const authBtn = document.getElementById('authBtn');
 const viewportLabel = document.getElementById('viewportLabel');
 const resourceChips = document.getElementById('resourceChips');
+const memberContent = document.getElementById('memberContent');
 
 const POLL_INTERVAL_MS = 1000;
 let pollInFlight = false;
@@ -32,6 +33,10 @@ function applyState(state) {
 
   if (viewportLabel) {
     viewportLabel.textContent = loggedIn ? 'Private Group (Member)' : 'Access Denied (Guest)';
+  }
+
+  if (memberContent) {
+    memberContent.hidden = !loggedIn;
   }
 
   if (resourceChips) {
