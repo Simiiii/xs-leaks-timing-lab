@@ -32,7 +32,7 @@ function applyState(state) {
   }
 
   if (viewportLabel) {
-    viewportLabel.textContent = loggedIn ? 'Private Group (Member)' : 'Access Denied (Guest)';
+    viewportLabel.textContent = loggedIn ? 'Private Group (Member)' : 'Access Denied';
   }
 
   if (memberContent) {

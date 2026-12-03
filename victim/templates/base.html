@@ -54,15 +54,14 @@
           </div>
 
           <div class="viewport-content">
-            <span id="viewportLabel" class="viewport-label">{{ 'Private Group (Member)' if logged_in else 'Access Denied (Guest)' }}</span>
+            <span id="viewportLabel" class="viewport-label">{{ 'Private Group (Member)' if logged_in else 'Access Denied' }}</span>
             <div id="resourceChips" class="chips">{% block resource_chips %}{% endblock %}</div>
           </div>
 
           <div id="memberContent" class="member-content" {% if not logged_in %}hidden{% endif %}>
-            <p>Welcome back, Member #418 — Downtown Closed Support Group.</p>
-            <p>Next confidential meeting: Thursday at 19:00 (Room B, St. Mark's Community Hall).</p>
-            <p>Check-in streak: 47 days sober. Sponsor contact: Martin K. (available after 18:00).</p>
-            <p>Shared meeting notes and private recovery journal entries are visible only to signed-in members.</p>
+            <p>Thursday Closed Meeting — 19:30, St. Mark's Parish Hall (Room 2)</p>
+            <p>Sobriety date: Oct 14, 2026 · Sponsor: Dave M.</p>
+            <p>Reading: Chapter 5 ("How It Works")</p>
           </div>
         </div>
       </div>
